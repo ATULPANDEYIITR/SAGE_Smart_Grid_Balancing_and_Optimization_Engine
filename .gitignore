@@ -1,31 +1,40 @@
-# Operating system
+# OS and editors
 .DS_Store
 Thumbs.db
-
-# IDE
 .vscode/
 .idea/
-
-# Logs
-*.log
-
-# Environment files
+*.swp
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+# Local environment
 .env
 .env.*
-
-# C/C++
+!.env.example
+*.log
+# C++ and CMake
 build/
 cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
 *.o
 *.obj
 *.exe
 *.dll
 *.so
 *.a
+*.lib
 *.out
-
-# CMake
-CMakeFiles/
-CMakeCache.txt
-cmake_install.cmake
-Makefile
+# Packaging
+.dist/
+dist/
+*.egg-info/

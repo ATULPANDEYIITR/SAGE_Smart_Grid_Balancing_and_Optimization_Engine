@@ -1,0 +1,22 @@
+# Security policy
+
+## Scope
+
+The default branch is the supported development target. SAGE is a local simulation and is not designed or certified for operational technology environments.
+
+## Reporting
+
+Do not publish credentials, sensitive infrastructure information or exploit details in public issues. Use GitHub private vulnerability reporting when available; otherwise contact the repository owner privately with the affected version, impact and safe reproduction details.
+
+## Security design
+
+- HTTP binds to 127.0.0.1 by default.
+- The service has no authentication; do not expose it directly to untrusted networks.
+- JSON bodies are limited to 16 KiB and validated before simulation.
+- Static paths are resolved beneath the fixed web root; directory listing is disabled.
+- Responses include restrictive Content Security Policy and defensive headers.
+- No secrets or production credentials are required or stored.
+
+## OT boundary
+
+Do not connect this project to live OT/SCADA/EMS networks or use outputs as autonomous control signals. Future integration requires a separate threat model, authenticated access, authorization, transport security, independent engineering validation and formal operational approval.
