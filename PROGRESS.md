@@ -31,7 +31,7 @@
 ### Verification and limitations
 
 - A true network clone was blocked because the execution environment could not resolve github.com. A clean-directory source copy was used for reproducible local checks; this is not claimed as a fresh Git clone.
-- The main branch is unprotected and now points to aa25e50068776c244edeec1080801c19dbb5e68d. The backup-before-agent branch still points to the untouched original commit.
+- The main branch is unprotected and contains the published implementation. The backup-before-agent branch still points to the untouched original commit.
 - GitHub Actions workflow is active and push runs were created for the published commits; the latest run (51502761158) is still queued, so remote job conclusions remain unverified.
 - The available GitHub integration does not expose tag/release creation. The original state is preserved on the backup branch, but no tag or release is claimed.
 - No deployment target or pre-existing deployment configuration was present. No cloud or public exposure was introduced to avoid new cost and security risk.
