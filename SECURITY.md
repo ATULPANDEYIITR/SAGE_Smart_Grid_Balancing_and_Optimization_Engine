@@ -13,6 +13,8 @@ Do not publish credentials, sensitive infrastructure information or exploit deta
 - HTTP binds to 127.0.0.1 by default.
 - The service has no authentication; do not expose it directly to untrusted networks.
 - JSON bodies are limited to 16 KiB and validated before simulation.
+- The API requires one unambiguous Content-Length and one application/json Content-Type header.
+- Transfer-Encoding request bodies, compressed request bodies, duplicate JSON object properties and non-finite JSON constants are rejected.
 - Static paths are resolved beneath the fixed web root; directory listing is disabled.
 - Responses include restrictive Content Security Policy and defensive headers.
 - No secrets or production credentials are required or stored.

@@ -1,4 +1,5 @@
 import math
+import random
 import unittest
 
 from sage.horizon import MAX_HORIZON_INTERVALS, optimize_horizon
@@ -100,6 +101,56 @@ class HorizonPlanningTests(unittest.TestCase):
         for intervals in invalid_profiles:
             with self.subTest(intervals=intervals), self.assertRaises(ValidationError):
                 optimize_horizon(self.scenario, intervals)
+
+    def test_full_week_horizon_is_supported(self):
+        profile = [
+            {"demand_mw": 4200, "renewable_mw": 1700}
+            for _ in range(MAX_HORIZON_INTERVALS)
+        ]
+        plan = optimize_horizon(self.scenario, profile)
+        self.assertEqual(plan["interval_count"], MAX_HORIZON_INTERVALS)
+        self.assertEqual(len(plan["intervals"]), 168)
+
+    def test_seeded_profiles_preserve_energy_and_soc_invariants(self):
+        generator = random.Random(731)
+        profile = [
+            {
+                "demand_mw": generator.uniform(1000, 7000),
+                "renewable_mw": generator.uniform(0, 4000),
+            }
+            for _ in range(72)
+        ]
+        plan = optimize_horizon(self.scenario, profile)
+
+        for row in plan["intervals"]:
+            dispatch = row["dispatch"]
+            renewable = dispatch["renewable"]
+            battery = dispatch["battery"]
+            generator_output = sum(
+                unit["dispatched_mw"] for unit in dispatch["generators"]
+            )
+            supplied = (
+                renewable["to_load_mw"]
+                + battery["discharge_mw"]
+                + generator_output
+            )
+            renewable_accounted = (
+                renewable["to_load_mw"]
+                + renewable["to_storage_mw"]
+                + renewable["curtailed_mw"]
+            )
+            self.assertAlmostEqual(supplied, dispatch["served_load_mw"], delta=0.04)
+            self.assertAlmostEqual(
+                renewable_accounted, row["renewable_available_mw"], delta=0.04
+            )
+            self.assertGreaterEqual(
+                row["battery_soc_mwh"],
+                self.scenario.battery_min_soc_mwh - 0.01,
+            )
+            self.assertLessEqual(
+                row["battery_soc_mwh"],
+                self.scenario.battery_capacity_mwh + 0.01,
+            )
 
 
 if __name__ == "__main__":

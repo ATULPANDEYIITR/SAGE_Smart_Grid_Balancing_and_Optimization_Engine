@@ -14,8 +14,25 @@ WEB_ROOT = Path(__file__).resolve().parent.parent / "web"
 MAX_BODY_BYTES = 16384
 
 
+class StrictJsonError(ValueError):
+    """Raised for ambiguous or non-standard JSON input."""
+
+
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise StrictJsonError(f"Duplicate JSON property: {key}")
+        result[key] = value
+    return result
+
+
+def _reject_json_constant(value):
+    raise StrictJsonError(f"Non-finite JSON number is not permitted: {value}")
+
+
 class Handler(BaseHTTPRequestHandler):
-    server_version = "SAGE/1.0"
+    server_version = "SAGE/1.1"
     sys_version = ""
     web_root = WEB_ROOT
 
@@ -79,30 +96,64 @@ class Handler(BaseHTTPRequestHandler):
             self.respond({"error": "Endpoint not found"}, 404)
             return
 
-        try:
-            length_value = self.headers.get("Content-Length", "")
-            length = int(length_value)
-        except (TypeError, ValueError):
+        transfer_encodings = self.headers.get_all("Transfer-Encoding") or []
+        if transfer_encodings:
+            self.respond(
+                {"error": "Transfer-Encoding is not supported; use Content-Length"},
+                400,
+            )
+            return
+
+        length_values = self.headers.get_all("Content-Length") or []
+        if not length_values:
             self.respond({"error": "A valid Content-Length header is required"}, 411)
             return
-        if length < 0 or length > MAX_BODY_BYTES:
+        if len(length_values) != 1:
+            self.respond({"error": "Exactly one Content-Length header is required"}, 400)
+            return
+        raw_length = length_values[0].strip()
+        if not raw_length.isascii() or not raw_length.isdecimal():
+            self.respond({"error": "Content-Length must be a non-negative integer"}, 411)
+            return
+        length = int(raw_length)
+        if length > MAX_BODY_BYTES:
             self.respond({"error": "Request body exceeds 16384 bytes"}, 413)
             return
+
         raw = self.rfile.read(length)
         if len(raw) != length:
             self.respond({"error": "Incomplete request body"}, 400)
             return
+
+        content_types = self.headers.get_all("Content-Type") or []
         if (
-            self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
+            len(content_types) != 1
+            or content_types[0].split(";", 1)[0].strip().lower()
             != "application/json"
         ):
-            self.respond({"error": "Content-Type must be application/json"}, 415)
+            self.respond({"error": "Exactly one application/json Content-Type is required"}, 415)
             return
+        content_encodings = self.headers.get_all("Content-Encoding") or []
+        if any(value.strip().lower() != "identity" for value in content_encodings):
+            self.respond({"error": "Compressed request bodies are not supported"}, 415)
+            return
+
         try:
-            data = json.loads(raw.decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError):
+            data = json.loads(
+                raw.decode("utf-8"),
+                object_pairs_hook=_unique_object,
+                parse_constant=_reject_json_constant,
+            )
+        except UnicodeDecodeError:
             self.respond({"error": "Request body must be valid UTF-8 JSON"}, 400)
             return
+        except StrictJsonError as error:
+            self.respond({"error": str(error)}, 400)
+            return
+        except json.JSONDecodeError:
+            self.respond({"error": "Request body must be valid UTF-8 JSON"}, 400)
+            return
+
         if not isinstance(data, dict):
             self.respond({"error": "Request body must be a JSON object"}, 400)
             return

@@ -1,8 +1,10 @@
 import json
+import socket
 import threading
 import unittest
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
+
 from sage.server import create_server
 
 
@@ -13,6 +15,7 @@ class ApiIntegrationTests(unittest.TestCase):
         cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
         cls.thread.start()
         cls.base = "http://127.0.0.1:" + str(cls.server.server_address[1])
+        cls.port = cls.server.server_address[1]
 
     @classmethod
     def tearDownClass(cls):
@@ -36,6 +39,37 @@ class ApiIntegrationTests(unittest.TestCase):
                 return response.status, json.loads(response.read())
         except HTTPError as error:
             return error.code, json.loads(error.read())
+
+    def post_raw_json(self, path, body):
+        request = Request(
+            self.base + path,
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urlopen(request, timeout=3) as response:
+                return response.status, json.loads(response.read())
+        except HTTPError as error:
+            return error.code, json.loads(error.read())
+
+    def raw_http_status(self, request_bytes):
+        with socket.create_connection(("127.0.0.1", self.port), timeout=3) as conn:
+            conn.settimeout(3)
+            conn.sendall(request_bytes)
+            conn.shutdown(socket.SHUT_WR)
+            chunks = []
+            while True:
+                try:
+                    chunk = conn.recv(4096)
+                except ConnectionResetError:
+                    break
+                if not chunk:
+                    break
+                chunks.append(chunk)
+        response = b"".join(chunks)
+        status_line = response.split(b"\r\n", 1)[0]
+        return int(status_line.split(b" ")[1])
 
     def test_health_and_security_headers(self):
         status, headers, payload = self.get("/api/health")
@@ -85,9 +119,7 @@ class ApiIntegrationTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(payload["plan"]["interval_count"], 2)
         first, second = payload["plan"]["intervals"]
-        self.assertEqual(
-            second["battery_soc_before_mwh"], first["battery_soc_mwh"]
-        )
+        self.assertEqual(second["battery_soc_before_mwh"], first["battery_soc_mwh"])
 
     def test_horizon_rejects_invalid_interval_values(self):
         status, payload = self.post(
@@ -104,6 +136,46 @@ class ApiIntegrationTests(unittest.TestCase):
         )
         self.assertEqual(status, 400)
         self.assertIn("Unexpected field", payload["error"])
+
+    def test_duplicate_json_properties_are_rejected(self):
+        status, payload = self.post_raw_json(
+            "/api/horizon",
+            b'{"scenario":"balanced","scenario":"peak","intervals":[{"demand_mw":1,"renewable_mw":0}]}',
+        )
+        self.assertEqual(status, 400)
+        self.assertIn("Duplicate JSON property", payload["error"])
+
+    def test_non_finite_json_constants_are_rejected(self):
+        status, payload = self.post_raw_json(
+            "/api/horizon",
+            b'{"intervals":[{"demand_mw":NaN,"renewable_mw":0}]}',
+        )
+        self.assertEqual(status, 400)
+        self.assertIn("Non-finite JSON number", payload["error"])
+
+    def test_duplicate_content_length_headers_are_rejected(self):
+        body = b"{}"
+        request = (
+            b"POST /api/horizon HTTP/1.1\r\n"
+            b"Host: localhost\r\n"
+            b"Content-Type: application/json\r\n"
+            b"Content-Length: 2\r\n"
+            b"Content-Length: 2\r\n"
+            b"Connection: close\r\n\r\n"
+            + body
+        )
+        self.assertEqual(self.raw_http_status(request), 400)
+
+    def test_transfer_encoding_is_rejected(self):
+        request = (
+            b"POST /api/horizon HTTP/1.1\r\n"
+            b"Host: localhost\r\n"
+            b"Content-Type: application/json\r\n"
+            b"Content-Length: 2\r\n"
+            b"Transfer-Encoding: chunked\r\n"
+            b"Connection: close\r\n\r\n{}"
+        )
+        self.assertEqual(self.raw_http_status(request), 400)
 
     def test_invalid_payloads(self):
         for body in (
