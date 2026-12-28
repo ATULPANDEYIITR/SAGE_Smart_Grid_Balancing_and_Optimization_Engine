@@ -15,8 +15,8 @@ SAGE is a simulation and decision-support project. Preserve its separation from 
 - Keep units in field names (_mw, _mwh, _pct, _per_mwh).
 - Reject non-finite and out-of-range external values; do not silently clamp invalid API inputs.
 - Keep algorithms deterministic and document assumptions.
-- Add nominal, boundary and failure-path tests.
-- Keep Python and C++ dispatch policies aligned.
+- Add nominal, boundary and failure-path tests, including multi-interval SOC continuity and energy aggregation.
+- Keep Python and C++ single-interval dispatch policies aligned.
 - Preserve loopback binding and browser security headers.
 - Use Conventional Commits (feat:, fix:, test:, docs:, build:, security:).
 

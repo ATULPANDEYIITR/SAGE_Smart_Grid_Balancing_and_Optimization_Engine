@@ -10,9 +10,10 @@ SAGE has two execution surfaces over a shared, documented dispatch policy.
 
 1. main.py reads bind configuration from command-line arguments and process environment.
 2. sage.server routes requests, validates size and shape, and serves static files beneath web/.
-3. sage.service selects a deterministic scenario and builds a 24-point illustrative profile.
+3. sage.service selects scenarios, builds the deterministic 24-point profile and coordinates dispatch.
 4. sage.models validates domain values and units.
-5. sage.optimizer calculates renewable, battery and merit-order allocations plus reliability and cost indicators.
+5. sage.optimizer calculates one-hour renewable, battery and merit-order allocations plus reliability and cost indicators.
+6. sage.horizon applies that optimizer sequentially over an hourly profile and carries battery state of charge forward.
 
 ## Dispatch policy
 
@@ -20,11 +21,17 @@ Each interval represents one hour. Renewable generation supplies demand first. E
 
 Reserve capacity is remaining firm headroom plus energy-backed battery discharge headroom. Reserve margin is that capacity divided by demand. Below 10% is an advisory warning, not a grid-code compliance test.
 
+## Chronological horizon planning
+
+POST /api/horizon validates a bounded list of hourly demand and renewable availability pairs. sage.horizon.optimize_horizon reuses the existing single-interval optimizer, reconstructing the scenario with the prior interval's resulting battery SOC. It returns per-interval dispatch records and cumulative energy, reliability, cost and emissions metrics.
+
+The dashboard's 24-hour synthetic profile uses the same sequential planner, so the battery cannot independently reuse its starting energy in every forecast hour. The horizon algorithm is a sequential policy simulation, not a globally optimized unit-commitment or look-ahead solution.
+
 ## Units and data
 
 - Power: MW; energy over the one-hour interval: MWh.
-- Cost: illustrative currency units per hour.
-- Emissions: estimated metric tonnes per hour from unit kg/MWh factors.
+- Cost: illustrative currency units per hour, accumulated over the horizon.
+- Emissions: estimated metric tonnes per hour, accumulated over the horizon.
 - Scenario values and generator characteristics are synthetic, not telemetry.
 
 ## Security boundary
@@ -33,4 +40,4 @@ The service binds to loopback by default, disables directory listing, limits and
 
 ## Native implementation
 
-cpp/include/sage/dispatch.hpp defines value types. cpp/src/dispatch.cpp implements validation and dispatch. main.cpp parses CLI inputs. CMake builds the library, executable and tests.
+cpp/include/sage/dispatch.hpp defines value types. cpp/src/dispatch.cpp implements validation and dispatch. main.cpp parses CLI inputs. CMake builds the library, executable and tests. The current multi-interval planner is implemented in the Python application service; the native C++ API remains a single-interval engine.

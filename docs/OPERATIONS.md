@@ -14,7 +14,13 @@ Call GET /api/health. A healthy process returns status: ok, service: sage-api an
 - peak: higher demand and lower renewable availability to exercise storage and firm capacity.
 - surplus: lower demand and high renewable availability to exercise charging and curtailment.
 
-Use the Dispatch Studio sliders to adjust modeled demand and renewable availability. A given scenario/input pair produces a deterministic result. Reset reloads scenario defaults.
+Use the Dispatch Studio sliders to adjust one-hour operating points. The Forecast page shows a deterministic 24-hour synthetic profile whose battery SOC is carried chronologically between intervals. Export that profile as CSV for offline inspection.
+
+## Multi-interval API
+
+POST /api/horizon accepts a JSON object with an optional scenario name and an intervals array. Each array item must contain finite numeric demand_mw and renewable_mw fields. The accepted horizon is 1–168 hourly intervals. See HORIZON.md for the complete request and response contract.
+
+Each request starts from the scenario's configured battery SOC. Within the request, SOC flows from one interval into the next. Separate requests do not share state and no results are stored.
 
 ## Logs
 
