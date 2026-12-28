@@ -5,11 +5,13 @@ SAGE provides illustrative planning and educational simulations. It is not a saf
 ## Important limitations
 
 - Static scenario values are synthetic and do not represent telemetry or a specific utility.
-- Dispatch covers one one-hour interval; the 24-hour chart is deterministic and is not a probabilistic forecast.
-- Generator ramp rates, minimum up/down times, startup costs, transmission constraints, voltage, frequency, inertia, reactive power, contingencies, protection coordination and network topology are not modeled.
+- Dispatch uses one-hour intervals. The 24-hour profile is deterministic and state-aware, but it is not a probabilistic forecast or a globally optimized unit-commitment schedule.
+- The horizon planner carries battery state of charge between hours but does not model generator ramp rates, minimum up/down times, startup costs, fuel constraints or look-ahead optimization.
+- Transmission constraints, voltage, frequency, inertia, reactive power, contingencies, protection coordination and network topology are not modeled.
 - Battery energy balance uses a simplified symmetric split of round-trip efficiency.
 - Reserve margin is a simplified headroom ratio. The 10% alert threshold is advisory, not a grid-code or regulatory requirement.
 - Costs and emissions are estimates from scenario marginal-cost and emissions factors.
+- Results are not persisted and state is not shared between separate requests.
 
 ## Safe use
 

@@ -2,6 +2,19 @@
 
 All notable SAGE changes are documented here.
 
+## [1.1.0] - 2026-12-28
+
+### Added
+- Chronological multi-interval dispatch planner for 1–168 hourly operating points.
+- Battery state-of-charge continuity between consecutive intervals.
+- POST /api/horizon for stateless custom horizon planning.
+- Cumulative energy, shortage, reserve, operating cost and emissions summaries.
+- State-aware 24-hour dashboard outlook, battery SOC trajectory and CSV export.
+
+### Changed
+- Dashboard forecast now reuses the chronological planner rather than evaluating each hour from the same initial battery state.
+- Architecture, operations and safety documentation describe horizon behavior and its limitations.
+
 ## [1.0.0] - 2026-12-24
 
 ### Added

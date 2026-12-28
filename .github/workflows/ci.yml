@@ -1,32 +1,57 @@
 name: CI
+
 on:
   push:
-    branches: [main]
+    branches: ["**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: read
+
+concurrency:
+  group: sage-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   python:
-    name: Python validation and API tests
+    name: Python ${{ matrix.python-version }} validation and tests
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
       - name: Compile Python sources
         run: python -m compileall -q main.py sage tests
-      - name: Unit and integration tests
+      - name: Unit, property and integration tests
         run: python -m unittest discover -s tests -v
+
+  frontend:
+    name: Frontend syntax validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check JavaScript syntax
+        run: node --check web/app.js
+      - name: Verify frontend file contract
+        run: python -m unittest tests.test_frontend_contract -v
+
   cpp:
     name: C++17 build and tests
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: Configure CMake
-        run: cmake -S . -B build -DBUILD_TESTING=ON
+        run: cmake -S . -B build -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
       - name: Build with warnings
         run: cmake --build build --parallel
       - name: CTest
