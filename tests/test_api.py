@@ -270,6 +270,31 @@ class ApiIntegrationTests(unittest.TestCase):
                 self.assertEqual(status, 400)
                 self.assertIn("error", payload)
 
+    def test_scenario_comparison_returns_requested_scenarios(self):
+        status, payload = self.post(
+            "/api/compare",
+            {"scenario_keys": ["balanced", "peak", "surplus"]},
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["comparison_count"], 3)
+        self.assertEqual(
+            {row["scenario"]["key"] for row in payload["rows"]},
+            {"balanced", "peak", "surplus"},
+        )
+        self.assertIn("lowest_modeled_cost", payload["extremes"])
+
+    def test_scenario_comparison_rejects_invalid_selection(self):
+        for body in (
+            {"scenario_keys": ["balanced"]},
+            {"scenario_keys": ["balanced", "balanced"]},
+            {"scenario_keys": ["balanced", "unknown"]},
+            {"scenario_keys": ["balanced", "peak"], "extra": True},
+        ):
+            with self.subTest(body=body):
+                status, payload = self.post("/api/compare", body)
+                self.assertEqual(status, 400)
+                self.assertIn("error", payload)
+
     def test_unknown_endpoint_is_rejected(self):
         status, payload = self.post("/api/unknown", {})
         self.assertEqual(status, 404)

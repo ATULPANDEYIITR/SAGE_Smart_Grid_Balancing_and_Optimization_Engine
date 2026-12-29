@@ -4,6 +4,7 @@ from __future__ import annotations
 import math
 
 from .analytics import analyze_sensitivity
+from .comparison import compare_scenarios
 from .horizon import optimize_horizon
 from .optimizer import optimize_dispatch
 from .scenarios import get_scenario, scenario_catalog
@@ -31,6 +32,11 @@ def run_horizon(scenario_key="balanced", intervals=None):
         },
         "plan": optimize_horizon(scenario, intervals),
     }
+
+
+def run_scenario_comparison(scenario_keys):
+    """Compare selected built-in scenarios using their configured defaults."""
+    return compare_scenarios(scenario_keys)
 
 
 def run_sensitivity(scenario_key="balanced", parameter=None, start=None, stop=None, points=9):

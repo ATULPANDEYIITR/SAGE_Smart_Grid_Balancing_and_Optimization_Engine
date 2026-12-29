@@ -10,7 +10,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from .models import ValidationError
 from .observability import MetricsRegistry
 from .scenarios import scenario_catalog
-from .service import dashboard_data, run_dispatch, run_horizon, run_sensitivity
+from .service import dashboard_data, run_dispatch, run_horizon, run_sensitivity, run_scenario_comparison
 
 WEB_ROOT = Path(__file__).resolve().parent.parent / "web"
 MAX_BODY_BYTES = 16384
@@ -114,7 +114,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlsplit(self.path).path
-        if path not in {"/api/dispatch", "/api/horizon", "/api/sensitivity"}:
+        if path not in {"/api/dispatch", "/api/horizon", "/api/sensitivity", "/api/compare"}:
             self.respond({"error": "Endpoint not found"}, 404)
             return
 
@@ -209,7 +209,7 @@ class Handler(BaseHTTPRequestHandler):
                         data.get("intervals"),
                     )
                 )
-            else:
+            elif path == "/api/sensitivity":
                 extra = set(data) - {"scenario", "parameter", "start", "stop", "points"}
                 if extra:
                     raise ValidationError(
@@ -224,6 +224,13 @@ class Handler(BaseHTTPRequestHandler):
                         data.get("points", 9),
                     )
                 )
+            else:
+                extra = set(data) - {"scenario_keys"}
+                if extra:
+                    raise ValidationError(
+                        "Unexpected field(s): " + ", ".join(sorted(extra))
+                    )
+                self.respond(run_scenario_comparison(data.get("scenario_keys")))
         except (ValidationError, ValueError) as error:
             self.respond({"error": str(error)}, 400)
 

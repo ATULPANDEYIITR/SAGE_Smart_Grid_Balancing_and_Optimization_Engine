@@ -29,6 +29,10 @@ POST /api/horizon validates a bounded list of hourly demand and renewable availa
 
 The dashboard's 24-hour synthetic profile uses the same sequential planner, so the battery cannot independently reuse its starting energy in every forecast hour. The horizon algorithm is a sequential policy simulation, not a globally optimized unit-commitment or look-ahead solution.
 
+## Scenario comparison
+
+POST /api/compare accepts two or three distinct built-in scenario keys. sage.comparison.compare_scenarios runs the existing deterministic single-hour optimizer independently for each selected scenario using its configured defaults. The response reports individual reliability, renewable, cost, emissions, storage and generation metrics, plus separate metric extremes. It intentionally avoids a blended score or recommendation.
+
 ## Sensitivity analysis
 
 POST /api/sensitivity validates a single varying MW parameter (demand or renewable availability), a finite inclusive range and 2–25 sample points. sage.analytics.analyze_sensitivity delegates every point to the existing single-hour optimizer. The non-swept parameter remains at the selected scenario default and each point begins with the scenario's initial battery state. Results contain per-point reliability, renewable share, cost, emissions, curtailment and storage indicators plus range summaries. This is an independent one-hour parameter sweep, not a coupled multi-variable optimizer.

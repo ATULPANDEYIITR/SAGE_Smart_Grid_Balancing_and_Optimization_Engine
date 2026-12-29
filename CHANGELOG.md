@@ -2,6 +2,19 @@
 
 All notable SAGE changes are documented here.
 
+## [1.4.0] - 2026-12-29
+
+### Added
+- `POST /api/compare` to compare two or three built-in operating scenarios.
+- Side-by-side dispatch indicators for modeled cost, emissions, reserve margin, renewable share, shortage, storage and generation technology.
+- Explicit metric extremes without a composite scenario score.
+- Scenario comparison domain, API and validation tests.
+- Scenario comparison API documentation.
+
+### Changed
+- Updated the service architecture and README with scenario comparison capabilities.
+
+
 ## [1.3.0] - 2026-12-29
 
 ### Added

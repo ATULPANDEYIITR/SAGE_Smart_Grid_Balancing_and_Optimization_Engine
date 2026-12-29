@@ -17,7 +17,7 @@
 - Responsive browser dashboard with dispatch controls and generation fleet views.
 - Dependency-free Python API/server and native C++17 CLI/library.
 - Process-local request correlation IDs, aggregate HTTP metrics and optional correlated access logs.
-- Demand and renewable-availability sensitivity sweeps with reserve, shortage, cost and emissions analysis.
+- Demand and renewable-availability sensitivity sweeps with reserve, shortage, cost and emissions analysis.\n- Side-by-side comparison of built-in scenarios with transparent cost, emissions, reserve and renewable metrics.
 - Automated CodeQL analysis for application code and GitHub Actions workflows.
 - Python unit/API tests, horizon regression tests, observability concurrency tests, C++ tests and CI workflow.
 
@@ -91,7 +91,7 @@ Or run **make test** where GNU Make is available. GitHub Actions runs Python che
 | GET | /api/dashboard?scenario=balanced | Dispatch, metrics and state-aware 24-hour profile |
 | POST | /api/dispatch | Evaluate one-hour demand and renewable availability |
 | POST | /api/horizon | Evaluate a chronological profile of 1–168 hourly intervals |
-| POST | /api/sensitivity | Sweep demand or renewable availability across 2–25 independent dispatch points |
+| POST | /api/sensitivity | Sweep demand or renewable availability across 2–25 independent dispatch points |\n| POST | /api/compare | Compare 2–3 built-in scenarios side by side |
 
 Single-hour example:
 
@@ -112,6 +112,16 @@ curl -X POST http://127.0.0.1:8000/api/horizon \
 The horizon request accepts only scenario and intervals at the top level. Each interval must contain exactly demand_mw and renewable_mw. Unknown properties, non-finite values, booleans used as numbers and out-of-range values are rejected. Requests are limited to 16 KiB. See docs/HORIZON.md for the full contract and response fields.
 
 All normal API and static responses include a server-generated `X-Request-ID` header. The identifier can be matched with access logs when `SAGE_ACCESS_LOG=1`. `GET /api/metrics` exposes low-cardinality aggregate counters without request paths, query strings, client addresses or body contents. Metrics are in-memory and reset when the process restarts. See docs/OBSERVABILITY.md.
+
+Scenario comparison example:
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/compare \
+  -H "Content-Type: application/json" \
+  -d '{"scenario_keys":["balanced","peak","surplus"]}'
+```
+
+The comparison endpoint evaluates each selected scenario independently using its configured defaults. It reports separate operating cost, emissions, reserve, renewable share, battery and generation indicators. It does not produce an arbitrary combined score or an operating recommendation. See docs/SCENARIO_COMPARISON.md.
 
 Sensitivity example:
 
@@ -154,7 +164,7 @@ Browser (web/) ── same-origin HTTP ──> Python server (sage/server.py)
 Native CLI (main.cpp) ──> C++17 dispatch library (cpp/)
 ```
 
-See the architecture, horizon, analytics, observability, operations and safety guides in docs/.
+See the architecture, horizon, analytics, scenario comparison, observability, operations and safety guides in docs/.
 
 ## Troubleshooting
 
@@ -170,7 +180,7 @@ See the architecture, horizon, analytics, observability, operations and safety g
 - sage/ Python models, optimizer, chronological planner, sensitivity analytics, observability, scenarios, service and HTTP server.
 - cpp/ C++17 library and native tests.
 - web/ dashboard assets and local CSV export.
-- tests/ Python unit, horizon, sensitivity, API, frontend contract and observability tests.
+- tests/ Python unit, horizon, sensitivity, scenario comparison, API, frontend contract and observability tests.
 - docs/ architecture, horizon, analytics, observability, operations and safety notes.
 - PLAN.md, PROGRESS.md and CHANGELOG.md project records.
 

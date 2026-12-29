@@ -24,7 +24,7 @@ SAGE is a local-first grid dispatch simulation and decision-support application.
 - [x] Add per-request correlation identifiers and aggregate in-process HTTP metrics.
 - [x] Add concurrency, aggregation, API and documentation tests for observability.
 - [x] Add a bounded one-variable demand/renewable sensitivity-analysis engine and API.
-- [x] Integrate a sensitivity-analysis workspace into the browser dashboard with regression coverage.
+- [x] Integrate a sensitivity-analysis workspace into the browser dashboard with regression coverage.\n- [x] Add transparent side-by-side scenario comparison API, service module and domain tests.\n- [ ] Add an interactive scenario comparison workspace with analysis history.
 
 ## Prioritized development roadmap
 
@@ -45,7 +45,7 @@ The roadmap is intentionally scoped to grid simulation, engineering quality and 
 | P1 | Frontend | Browser-level interaction and accessibility regression tests | Verify dashboard usability beyond syntax and DOM contracts |
 | P1 | Performance | 168-hour and concurrent API benchmarks | Establish reproducible performance baselines |
 | P2 | Scenarios | Versioned scenario profiles with validation | Reusable and auditable scenario configuration |
-| P2 | Analytics | Scenario comparison endpoint and dashboard | Explain trade-offs across operating cases |
+| P2 | Analytics | Scenario comparison endpoint | Delivered; browser workspace and export history in progress |
 | P2 | Analytics | One-variable demand and renewable sweeps delivered; multi-variable storage sensitivities remain | Identify drivers of shortage, curtailment and cost |
 | P2 | Forecasting | Ensemble forecasts and uncertainty bands | Represent forecast uncertainty rather than one deterministic path |
 | P2 | Storage | Battery degradation, cycle throughput and replacement-cost estimates | More realistic storage economics |
