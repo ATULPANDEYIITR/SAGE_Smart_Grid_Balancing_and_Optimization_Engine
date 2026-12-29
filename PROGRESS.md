@@ -1,3 +1,41 @@
+## 2026-12-29 scenario comparison and interface expansion
+
+### Scenario comparison feature commit
+- Added `sage/comparison.py` with validation for 2–3 distinct built-in scenario keys.
+- Added `POST /api/compare` using the existing dispatch optimizer independently for each selected scenario.
+- Response includes modeled cost, estimated emissions, reserve, renewable share, shortage, storage state and generation-by-technology details.
+- Added independent metric extremes without a composite scenario score or recommendation.
+- Added `tests/test_comparison.py`, API integration cases and `docs/SCENARIO_COMPARISON.md`.
+- Published commit: `462ed1c97a8be16c72048a276ab9ac0a1aadb39f` — `feat: add side-by-side dispatch scenario comparison`.
+- Verification: CI run [52446294334](https://github.com/ATULPANDEYIITR/SAGE_Smart_Grid_Balancing_and_Optimization_Engine/actions/runs/52446294334) passed all five jobs; CodeQL run [52446294327](https://github.com/ATULPANDEYIITR/SAGE_Smart_Grid_Balancing_and_Optimization_Engine/actions/runs/52446294327) passed all four analysis jobs.
+
+### Dashboard, visual system and UX commit
+- Added `web/experience.css` as an independent visual layer with electric cyan, violet, amber and coral accents, refined contrast, component hover/focus states, responsive comparison cards and reduced-motion support.
+- Added the Scenario Compare workspace with selectable scenarios, four independent metric extremes, normalized metric bars and a detailed dispatch table.
+- Added CSV export for the latest scenario comparison.
+- Added tab-session history for up to five comparisons, including rerun and clear actions. History is stored in browser sessionStorage, not server-side storage.
+- Added a live local clock, API connection-state chip and updated gradient SAGE favicon.
+- Updated `sage/__init__.py` and API metadata to version 1.4.0.
+- Added frontend contract checks for comparison controls, history and the visual stylesheet.
+- Published commit: `3862d7ac5ad1a6d862815d5ec16b0cf34d018154` — `feat: add scenario comparison workspace and vibrant dashboard UX`.
+- Verification: CI run [52446582997](https://github.com/ATULPANDEYIITR/SAGE_Smart_Grid_Balancing_and_Optimization_Engine/actions/runs/52446582997) passed Python 3.11/3.12/3.13, frontend and C++17 jobs; CodeQL run [52446583134](https://github.com/ATULPANDEYIITR/SAGE_Smart_Grid_Balancing_and_Optimization_Engine/actions/runs/52446583134) passed Python, C/C++, JavaScript/TypeScript and GitHub Actions analysis.
+
+### New files in this expansion
+- `sage/comparison.py`
+- `tests/test_comparison.py`
+- `docs/SCENARIO_COMPARISON.md`
+- `web/experience.css`
+- `docs/INTERFACE_GUIDE.md`
+
+### Verification and boundaries
+- No production grid integration, authentication, persistence database or cloud deployment was introduced.
+- Comparison rows are independent default-input one-hour simulations. They are not coupled or chronological across scenarios.
+- Comparison history is browser-tab session data and is cleared when the tab session ends.
+- A fresh local clone remains unavailable in the execution environment; CI and CodeQL were run remotely by GitHub Actions.
+- PR #1 and PR #2 remain open drafts. Neither was merged.
+
+---
+
 # SAGE work log
 
 ## 2026-12-29 follow-on development

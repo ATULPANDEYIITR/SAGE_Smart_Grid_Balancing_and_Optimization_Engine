@@ -14,7 +14,7 @@
 - State-aware 24-hour scenario outlook with battery SOC trajectory.
 - CSV export of the dashboard forecast.
 - Reliability signals: served/unserved load, reserve headroom and curtailment.
-- Responsive browser dashboard with dispatch controls and generation fleet views.
+- Responsive electric-accent dashboard with dispatch, forecast, fleet, sensitivity and scenario comparison workspaces.
 - Dependency-free Python API/server and native C++17 CLI/library.
 - Process-local request correlation IDs, aggregate HTTP metrics and optional correlated access logs.
 - Demand and renewable-availability sensitivity sweeps with reserve, shortage, cost and emissions analysis.

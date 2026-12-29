@@ -9,7 +9,10 @@ All notable SAGE changes are documented here.
 - Side-by-side dispatch indicators for modeled cost, emissions, reserve margin, renewable share, shortage, storage and generation technology.
 - Explicit metric extremes without a composite scenario score.
 - Scenario comparison domain, API and validation tests.
-- Scenario comparison API documentation.\n- Interactive Scenario Compare workspace with normalized metric bars, comparison detail table and CSV export.\n- Browser-tab comparison history with rerun and clear actions.\n- Refreshed electric-accent dashboard visual system, connection state and live local clock.
+- Scenario comparison API documentation.
+- Interactive Scenario Compare workspace with normalized metric bars, comparison detail table and CSV export.
+- Browser-tab comparison history with rerun and clear actions.
+- Refreshed electric-accent dashboard visual system, connection state and live local clock.
 
 ### Changed
 - Updated the service architecture and README with scenario comparison capabilities.
