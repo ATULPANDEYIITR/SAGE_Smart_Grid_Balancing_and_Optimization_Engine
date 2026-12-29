@@ -92,7 +92,8 @@ Or run **make test** where GNU Make is available. GitHub Actions runs Python che
 | GET | /api/dashboard?scenario=balanced | Dispatch, metrics and state-aware 24-hour profile |
 | POST | /api/dispatch | Evaluate one-hour demand and renewable availability |
 | POST | /api/horizon | Evaluate a chronological profile of 1–168 hourly intervals |
-| POST | /api/sensitivity | Sweep demand or renewable availability across 2–25 independent dispatch points |\n| POST | /api/compare | Compare 2–3 built-in scenarios side by side |
+| POST | /api/sensitivity | Sweep demand or renewable availability across 2–25 independent dispatch points |
+| POST | /api/compare | Compare 2–3 built-in scenarios side by side |
 
 Single-hour example:
 

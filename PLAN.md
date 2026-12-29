@@ -47,7 +47,7 @@ The roadmap is intentionally scoped to grid simulation, engineering quality and 
 | P1 | Frontend | Browser-level interaction and accessibility regression tests | Verify dashboard usability beyond syntax and DOM contracts |
 | P1 | Performance | 168-hour and concurrent API benchmarks | Establish reproducible performance baselines |
 | P2 | Scenarios | Versioned scenario profiles with validation | Reusable and auditable scenario configuration |
-| P2 | Analytics | Scenario comparison endpoint | Delivered; browser workspace and export history in progress |
+| P2 | Analytics | Scenario comparison API, interactive workspace, CSV export and tab-session history delivered |
 | P2 | Analytics | One-variable demand and renewable sweeps delivered; multi-variable storage sensitivities remain | Identify drivers of shortage, curtailment and cost |
 | P2 | Forecasting | Ensemble forecasts and uncertainty bands | Represent forecast uncertainty rather than one deterministic path |
 | P2 | Storage | Battery degradation, cycle throughput and replacement-cost estimates | More realistic storage economics |

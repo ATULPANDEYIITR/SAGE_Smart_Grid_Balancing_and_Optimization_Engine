@@ -13,6 +13,7 @@ All notable SAGE changes are documented here.
 - Interactive Scenario Compare workspace with normalized metric bars, comparison detail table and CSV export.
 - Browser-tab comparison history with rerun and clear actions.
 - Refreshed electric-accent dashboard visual system, connection state and live local clock.
+- Added dashboard interface guide covering workspace navigation, keyboard access, session history and simulation boundaries.
 
 ### Changed
 - Updated the service architecture and README with scenario comparison capabilities.

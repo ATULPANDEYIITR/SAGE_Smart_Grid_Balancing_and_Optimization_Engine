@@ -1,3 +1,15 @@
+## 2026-12-29 documentation and verification closeout
+
+- Added `docs/INTERFACE_GUIDE.md` for the refreshed dashboard, comparison workflow, browser-tab history and accessibility behavior.
+- Corrected README API table line breaks and updated the roadmap to mark scenario comparison and the interactive workspace delivered.
+- Updated the 1.4.0 changelog for the completed UI and interface documentation.
+- Published documentation commit: `af70d646c7bd8d52fe47055ea8423b2fa0505cbb` — `docs: document scenario comparison and dashboard experience`.
+- Documentation commit CI run [52446842940](https://github.com/ATULPANDEYIITR/SAGE_Smart_Grid_Balancing_and_Optimization_Engine/actions/runs/52446842940) passed all five jobs.
+- Documentation commit CodeQL run [52446842942](https://github.com/ATULPANDEYIITR/SAGE_Smart_Grid_Balancing_and_Optimization_Engine/actions/runs/52446842942) passed all four analysis jobs.
+- Branch contains the separate scenario API, UI/UX and documentation commits; both existing draft PRs remain open and unmerged.
+
+---
+
 ## 2026-12-29 scenario comparison and interface expansion
 
 ### Scenario comparison feature commit
