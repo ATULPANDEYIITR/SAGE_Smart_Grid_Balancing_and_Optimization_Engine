@@ -17,6 +17,7 @@
 - Responsive browser dashboard with dispatch controls and generation fleet views.
 - Dependency-free Python API/server and native C++17 CLI/library.
 - Process-local request correlation IDs, aggregate HTTP metrics and optional correlated access logs.
+- Automated CodeQL analysis for application code and GitHub Actions workflows.
 - Python unit/API tests, horizon regression tests, observability concurrency tests, C++ tests and CI workflow.
 
 ## Requirements
@@ -77,7 +78,7 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ```
 
-Or run **make test** where GNU Make is available. GitHub Actions runs Python checks on Python 3.11, 3.12 and 3.13, frontend syntax and contract checks, and the C++ build/tests.
+Or run **make test** where GNU Make is available. GitHub Actions runs Python checks on Python 3.11, 3.12 and 3.13, frontend syntax and contract checks, and the C++ build/tests. The separate CodeQL workflow analyzes Python, C++, JavaScript and GitHub Actions code on pushes and weekly.
 
 ## HTTP API
 
@@ -108,7 +109,7 @@ curl -X POST http://127.0.0.1:8000/api/horizon \
 
 The horizon request accepts only scenario and intervals at the top level. Each interval must contain exactly demand_mw and renewable_mw. Unknown properties, non-finite values, booleans used as numbers and out-of-range values are rejected. Requests are limited to 16 KiB. See docs/HORIZON.md for the full contract and response fields.
 
-All normal API and static responses include a server-generated `X-Request-ID` header. The identifier can be matched with access logs when `SAGE_ACCESS_LOG=1). `GET /api/metrics` exposes low-cardinality aggregate counters without request paths, query strings, client addresses or body contents. Metrics are in-memory and reset when the process restarts. See docs/OBSERVABILITY.md.
+All normal API and static responses include a server-generated `X-Request-ID` header. The identifier can be matched with access logs when `SAGE_ACCESS_LOG=1`. `GET /api/metrics` exposes low-cardinality aggregate counters without request paths, query strings, client addresses or body contents. Metrics are in-memory and reset when the process restarts. See docs/OBSERVABILITY.md.
 
 ## Dispatch model and units
 

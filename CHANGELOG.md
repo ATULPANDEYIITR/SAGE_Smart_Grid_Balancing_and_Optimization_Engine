@@ -10,6 +10,7 @@ All notable SAGE changes are documented here.
 - `GET /api/metrics` for low-cardinality operational metrics.
 - Optional access-log correlation using the request identifier.
 - Observability guide and API/concurrency regression tests.
+- Scheduled CodeQL analysis for Python, C++, JavaScript and GitHub Actions workflows.
 
 ### Changed
 - Updated package and dashboard metadata to SAGE 1.2.0.
@@ -17,6 +18,7 @@ All notable SAGE changes are documented here.
 
 ### Security
 - Metrics exclude request paths, query strings, client addresses and request bodies.
+- CodeQL security-extended queries run on pushes and on a weekly schedule.
 
 ## [1.1.0] - 2026-12-28
 
