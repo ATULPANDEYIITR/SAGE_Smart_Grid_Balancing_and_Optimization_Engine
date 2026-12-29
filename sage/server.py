@@ -4,9 +4,11 @@ import json
 import mimetypes
 import os
 from pathlib import Path
+import uuid
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from .models import ValidationError
+from .observability import MetricsRegistry
 from .scenarios import scenario_catalog
 from .service import dashboard_data, run_dispatch, run_horizon
 
@@ -32,11 +34,29 @@ def _reject_json_constant(value):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "SAGE/1.1"
+    server_version = "SAGE/1.2"
     sys_version = ""
     web_root = WEB_ROOT
 
+    def handle_one_request(self):
+        self.request_id = uuid.uuid4().hex
+        self._sage_status_code = 0
+        started_at = self.server.metrics.start_request()
+        try:
+            super().handle_one_request()
+        finally:
+            self.server.metrics.finish_request(
+                getattr(self, "command", None),
+                self._sage_status_code,
+                started_at,
+            )
+
+    def send_response_only(self, code, message=None):
+        self._sage_status_code = code
+        super().send_response_only(code, message)
+
     def safe_headers(self):
+        self.send_header("X-Request-ID", self.request_id)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("X-Frame-Options", "DENY")
@@ -69,6 +89,8 @@ class Handler(BaseHTTPRequestHandler):
             self.respond(
                 {"status": "ok", "service": "sage-api", "mode": "simulation"}
             )
+        elif path.path == "/api/metrics":
+            self.respond({"metrics": self.server.metrics.snapshot()})
         elif path.path == "/api/scenarios":
             self.respond({"scenarios": scenario_catalog()})
         elif path.path == "/api/dashboard":
@@ -233,7 +255,11 @@ class Handler(BaseHTTPRequestHandler):
             "true",
             "yes",
         }:
-            super().log_message(fmt, *args)
+            super().log_message(
+                "%s request_id=%s",
+                fmt % args,
+                getattr(self, "request_id", "unavailable"),
+            )
 
 
 def create_server(host="127.0.0.1", port=8000):
@@ -243,4 +269,5 @@ def create_server(host="127.0.0.1", port=8000):
         raise ValueError("port must be an integer from 0 to 65535")
     server = ThreadingHTTPServer((host, port), Handler)
     server.daemon_threads = True
+    server.metrics = MetricsRegistry()
     return server

@@ -77,6 +77,33 @@ class ApiIntegrationTests(unittest.TestCase):
         self.assertEqual(payload["status"], "ok")
         self.assertEqual(headers.get("X-Frame-Options"), "DENY")
         self.assertIn("default-src 'self'", headers.get("Content-Security-Policy"))
+        self.assertEqual(len(headers.get("X-Request-ID", "")), 32)
+
+    def test_request_correlation_ids_are_unique_per_request(self):
+        _, first_headers, _ = self.get("/api/health")
+        _, second_headers, _ = self.get("/api/health")
+        first_id = first_headers.get("X-Request-ID", "")
+        second_id = second_headers.get("X-Request-ID", "")
+        self.assertEqual(len(first_id), 32)
+        self.assertEqual(len(second_id), 32)
+        self.assertNotEqual(first_id, second_id)
+        self.assertTrue(all(char in "0123456789abcdef" for char in first_id + second_id))
+
+    def test_metrics_endpoint_returns_low_cardinality_aggregates(self):
+        self.get("/api/health")
+        self.get("/api/scenarios")
+        status, headers, payload = self.get("/api/metrics")
+        self.assertEqual(status, 200)
+        self.assertEqual(len(headers.get("X-Request-ID", "")), 32)
+        metrics = payload["metrics"]
+        self.assertGreaterEqual(metrics["requests_total"], 2)
+        self.assertIn("GET", metrics["requests_by_method"])
+        self.assertIn("200", metrics["responses_by_status"])
+        self.assertGreaterEqual(metrics["uptime_seconds"], 0)
+        self.assertGreaterEqual(metrics["average_duration_ms"], 0)
+        self.assertNotIn("paths", metrics)
+        self.assertNotIn("client_addresses", metrics)
+        self.assertNotIn("request_bodies", metrics)
 
     def test_dashboard_returns_chronological_forecast(self):
         status, _, payload = self.get("/api/dashboard?scenario=peak")
@@ -224,6 +251,7 @@ class ApiIntegrationTests(unittest.TestCase):
     def test_static_dashboard_is_served(self):
         with urlopen(self.base + "/", timeout=3) as response:
             self.assertEqual(response.status, 200)
+            self.assertEqual(len(response.headers.get("X-Request-ID", "")), 32)
             self.assertIn(b"SAGE", response.read())
 
 

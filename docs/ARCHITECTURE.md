@@ -5,15 +5,17 @@ SAGE has two execution surfaces over a shared, documented dispatch policy.
 - Python standard-library HTTP service serves the dashboard and JSON API.
 - C++17 library and CLI provide a native implementation and build-time validation.
 - Static browser assets use same-origin requests; no external runtime services are needed.
+- A process-local observability registry tracks aggregate HTTP activity without retaining request payloads.
 
 ## Python request path
 
 1. main.py reads bind configuration from command-line arguments and process environment.
 2. sage.server routes requests, validates size and shape, and serves static files beneath web/.
-3. sage.service selects scenarios, builds the deterministic 24-point profile and coordinates dispatch.
-4. sage.models validates domain values and units.
-5. sage.optimizer calculates one-hour renewable, battery and merit-order allocations plus reliability and cost indicators.
-6. sage.horizon applies that optimizer sequentially over an hourly profile and carries battery state of charge forward.
+3. sage.server assigns a per-request correlation ID and records request timing/status through sage.observability.
+4. sage.service selects scenarios, builds the deterministic 24-point profile and coordinates dispatch.
+5. sage.models validates domain values and units.
+6. sage.optimizer calculates one-hour renewable, battery and merit-order allocations plus reliability and cost indicators.
+7. sage.horizon applies that optimizer sequentially over an hourly profile and carries battery state of charge forward.
 
 ## Dispatch policy
 
@@ -27,6 +29,12 @@ POST /api/horizon validates a bounded list of hourly demand and renewable availa
 
 The dashboard's 24-hour synthetic profile uses the same sequential planner, so the battery cannot independently reuse its starting energy in every forecast hour. The horizon algorithm is a sequential policy simulation, not a globally optimized unit-commitment or look-ahead solution.
 
+## Operational observability
+
+Each HTTP request receives a server-generated UUID-derived hexadecimal identifier returned in the `X-Request-ID` header. When optional access logging is enabled, the same identifier appears in the log line.
+
+The MetricsRegistry uses a lock to protect aggregate counts and duration totals across the threaded HTTP server. `GET /api/metrics` returns uptime, total and in-flight requests, request counts by method, response counts by status, no-response counts and mean/total handler duration. It does not store paths, query strings, client addresses or bodies. Counters are process-local and reset on restart.
+
 ## Units and data
 
 - Power: MW; energy over the one-hour interval: MWh.
@@ -36,7 +44,7 @@ The dashboard's 24-hour synthetic profile uses the same sequential planner, so t
 
 ## Security boundary
 
-The service binds to loopback by default, disables directory listing, limits and validates request bodies, avoids cross-origin access and emits restrictive security headers. It is a single-user local simulator with no authentication, TLS termination, persistent storage, tenancy or public deployment support.
+The service binds to loopback by default, disables directory listing, limits and validates request bodies, avoids cross-origin access and emits restrictive security headers. It is a single-user local simulator with no authentication, TLS termination, persistent storage, tenancy or public deployment support. The metrics endpoint shares this boundary.
 
 ## Native implementation
 

@@ -105,7 +105,7 @@ def dashboard_data(key="balanced"):
             "product": "SAGE Grid Intelligence",
             "mode": "SIMULATION",
             "interval": "1-hour dispatch",
-            "version": "1.1.0",
+            "version": "1.2.0",
             "disclaimer": (
                 "Illustrative simulation only. Not connected to live grid assets "
                 "or control systems."

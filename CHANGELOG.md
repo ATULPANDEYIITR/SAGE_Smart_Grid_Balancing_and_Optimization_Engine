@@ -2,6 +2,22 @@
 
 All notable SAGE changes are documented here.
 
+## [1.2.0] - 2026-12-29
+
+### Added
+- Server-generated request correlation identifiers in the `X-Request-ID` response header.
+- Thread-safe process-local HTTP request counters, status counts, in-flight counts and request-duration aggregates.
+- `GET /api/metrics` for low-cardinality operational metrics.
+- Optional access-log correlation using the request identifier.
+- Observability guide and API/concurrency regression tests.
+
+### Changed
+- Updated package and dashboard metadata to SAGE 1.2.0.
+- Expanded the roadmap with staged reliability, API, testing, security, analytics and deployment opportunities.
+
+### Security
+- Metrics exclude request paths, query strings, client addresses and request bodies.
+
 ## [1.1.0] - 2026-12-28
 
 ### Added
