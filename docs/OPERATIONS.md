@@ -20,6 +20,10 @@ Metrics are held in memory, reset on restart, and are not shared across multiple
 
 Use the Dispatch Studio sliders to adjust one-hour operating points. The Forecast page shows a deterministic 24-hour synthetic profile whose battery SOC is carried chronologically between intervals. Export that profile as CSV for offline inspection.
 
+## Sensitivity analysis
+
+POST /api/sensitivity runs a bounded one-variable sweep over demand_mw or renewable_mw. The number of independent points is limited to 2–25. Every point starts from the selected scenario's initial battery state; no state is carried between sweep points. See ANALYTICS.md for parameters, response metrics and limitations.
+
 ## Multi-interval API
 
 POST /api/horizon accepts a JSON object with an optional scenario name and an intervals array. Each array item must contain finite numeric demand_mw and renewable_mw fields. The accepted horizon is 1–168 hourly intervals. See HORIZON.md for the complete request and response contract.

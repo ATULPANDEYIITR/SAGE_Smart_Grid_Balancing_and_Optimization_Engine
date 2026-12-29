@@ -2,6 +2,19 @@
 
 All notable SAGE changes are documented here.
 
+## [1.3.0] - 2026-12-29
+
+### Added
+- Bounded one-variable sensitivity sweeps for system demand and renewable availability.
+- `POST /api/sensitivity` with 2–25 independently evaluated dispatch points.
+- Per-point reserve, shortage, renewable share, operating cost, emissions, curtailment and battery-state metrics.
+- Interactive Sensitivity Lab dashboard page and regression tests.
+- Analytics contract and model limitation documentation.
+
+### Changed
+- Updated package and dashboard metadata to SAGE 1.3.0.
+- Expanded the README and roadmap with sensitivity analysis.
+
 ## [1.2.0] - 2026-12-29
 
 ### Added

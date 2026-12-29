@@ -43,7 +43,7 @@ function view(name){
     overview:"Overview",
     dispatch:"Dispatch studio",
     forecast:"Forecast",
-    assets:"Generation fleet"
+    assets:"Generation fleet",sensitivity:"Sensitivity lab"
   })[name];
   if(name==="forecast"&&state.data){
     chart($("chartlarge"),
@@ -66,6 +66,8 @@ function render(p){
   $("description").textContent=p.scenario.description;
   $("scenario").innerHTML=p.scenario_catalog.map(s=>'<option value="'+s.key+'">'+s.name+'</option>').join("");
   $("scenario").value=state.scenario;
+  $("sensitivity-scenario").innerHTML=p.scenario_catalog.map(s=>'<option value="'+s.key+'">'+s.name+'</option>').join("");
+  $("sensitivity-scenario").value=state.scenario;
   $("demand").textContent=fmt(d.demand_mw)+" MW";
   $("renewable").textContent=fmt(m.renewable_share_pct,
   1)+"%";
@@ -360,6 +362,42 @@ function exportForecast(){
   1000);
   notify("Chronological forecast CSV exported.")
 }
+function renderSensitivity(result){
+  const summary=result.summary;
+  $("sensitivity-reserve").textContent=fmt(summary.minimum_reserve_margin_pct,1)+"%";
+  $("sensitivity-shortage").textContent=fmt(summary.maximum_unserved_load_mw)+" MW";
+  $("sensitivity-cost").textContent=fmt(summary.minimum_operating_cost_per_hour)+"–"+fmt(summary.maximum_operating_cost_per_hour);
+  $("sensitivity-emissions").textContent=fmt(summary.minimum_emissions_tonnes_per_hour,2)+"–"+fmt(summary.maximum_emissions_tonnes_per_hour,2)+" t/h";
+  $("sensitivityrows").innerHTML=result.rows.map(row=>'<tr><td>'+fmt(row.parameter_value_mw)+' MW</td><td>'+row.status+'</td><td>'+fmt(row.reserve_margin_pct,1)+'%</td><td>'+fmt(row.unserved_load_mw)+' MW</td><td>'+fmt(row.renewable_share_pct,1)+'%</td><td>'+fmt(row.operating_cost_per_hour)+'</td><td>'+fmt(row.estimated_emissions_tonnes_per_hour,2)+' t/h</td><td><span class="status-pill '+row.status+'">'+row.status+'</span></td></tr>').join("");
+  $("sensitivity-feedback").textContent=result.point_count+" independent dispatch points evaluated for "+result.scenario.name+". The non-swept input remains at its scenario default.";
+}
+async function runSensitivity(){
+  const button=$("run-sensitivity");
+  button.disabled=true;
+  $("sensitivity-feedback").textContent="Evaluating sensitivity sweep…";
+  try{
+    const result=await api("/api/sensitivity",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        scenario:$("sensitivity-scenario").value,
+        parameter:$("sensitivity-parameter").value,
+        start:Number($("sensitivity-start").value),
+        stop:Number($("sensitivity-stop").value),
+        points:Number($("sensitivity-points").value)
+      })
+    });
+    renderSensitivity(result);
+    notify("Sensitivity analysis completed.");
+  }
+  catch(error){
+    $("sensitivity-feedback").textContent=error.message;
+    notify(error.message);
+  }
+  finally{
+    button.disabled=false;
+  }
+}
 async function load(key=state.scenario){
   try{
     const start=performance.now();
@@ -413,6 +451,8 @@ $("run").addEventListener("click",
 run);
 $("export-forecast").addEventListener("click",
 exportForecast);
+$("run-sensitivity").addEventListener("click",
+runSensitivity);
 $("demandinput").addEventListener("input",
 sliders);
 $("renewinput").addEventListener("input",

@@ -55,6 +55,20 @@ class FrontendContractTests(unittest.TestCase):
         }
         self.assertTrue(required.issubset(set(self.html_ids)))
 
+    def test_sensitivity_workspace_controls_are_present(self):
+        required = {
+            "sensitivity",
+            "sensitivity-scenario",
+            "sensitivity-parameter",
+            "sensitivity-start",
+            "sensitivity-stop",
+            "sensitivity-points",
+            "run-sensitivity",
+            "sensitivityrows",
+        }
+        self.assertTrue(required.issubset(set(self.html_ids)))
+        self.assertIn("/api/sensitivity", self.javascript)
+
     def test_csv_export_and_soc_chart_logic_are_present(self):
         self.assertIn("function exportForecast()", self.javascript)
         self.assertIn("function socChart(", self.javascript)

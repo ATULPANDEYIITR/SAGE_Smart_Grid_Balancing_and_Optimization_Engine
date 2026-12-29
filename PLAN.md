@@ -23,10 +23,12 @@ SAGE is a local-first grid dispatch simulation and decision-support application.
 - [x] Add horizon aggregation and CSV forecast export.
 - [x] Add per-request correlation identifiers and aggregate in-process HTTP metrics.
 - [x] Add concurrency, aggregation, API and documentation tests for observability.
+- [x] Add a bounded one-variable demand/renewable sensitivity-analysis engine and API.
+- [x] Integrate a sensitivity-analysis workspace into the browser dashboard with regression coverage.
 
 ## Prioritized development roadmap
 
-The roadmap is intentionally scoped to grid simulation, engineering quality and a safe local decision-support boundary. The first four items are delivered in SAGE 1.2; remaining work requires its own reviewable milestone.
+The roadmap is intentionally scoped to grid simulation, engineering quality and a safe local decision-support boundary. Observability is delivered in SAGE 1.2 and sensitivity analysis in SAGE 1.3. Remaining opportunities require their own reviewable milestones.
 
 | Priority | Area | Development opportunity | Intended outcome |
 |---|---|---|---|
@@ -44,7 +46,7 @@ The roadmap is intentionally scoped to grid simulation, engineering quality and 
 | P1 | Performance | 168-hour and concurrent API benchmarks | Establish reproducible performance baselines |
 | P2 | Scenarios | Versioned scenario profiles with validation | Reusable and auditable scenario configuration |
 | P2 | Analytics | Scenario comparison endpoint and dashboard | Explain trade-offs across operating cases |
-| P2 | Analytics | Sensitivity analysis for demand, renewable and storage assumptions | Identify drivers of shortage, curtailment and cost |
+| P2 | Analytics | One-variable demand and renewable sweeps delivered; multi-variable storage sensitivities remain | Identify drivers of shortage, curtailment and cost |
 | P2 | Forecasting | Ensemble forecasts and uncertainty bands | Represent forecast uncertainty rather than one deterministic path |
 | P2 | Storage | Battery degradation, cycle throughput and replacement-cost estimates | More realistic storage economics |
 | P2 | Generation | Ramp limits, minimum up/down times and startup costs | More operationally constrained dispatch |

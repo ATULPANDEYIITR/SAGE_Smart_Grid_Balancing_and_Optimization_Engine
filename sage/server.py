@@ -10,7 +10,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from .models import ValidationError
 from .observability import MetricsRegistry
 from .scenarios import scenario_catalog
-from .service import dashboard_data, run_dispatch, run_horizon
+from .service import dashboard_data, run_dispatch, run_horizon, run_sensitivity
 
 WEB_ROOT = Path(__file__).resolve().parent.parent / "web"
 MAX_BODY_BYTES = 16384
@@ -114,7 +114,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlsplit(self.path).path
-        if path not in {"/api/dispatch", "/api/horizon"}:
+        if path not in {"/api/dispatch", "/api/horizon", "/api/sensitivity"}:
             self.respond({"error": "Endpoint not found"}, 404)
             return
 
@@ -197,7 +197,7 @@ class Handler(BaseHTTPRequestHandler):
                         data.get("renewable_mw"),
                     )
                 )
-            else:
+            elif path == "/api/horizon":
                 extra = set(data) - {"scenario", "intervals"}
                 if extra:
                     raise ValidationError(
@@ -207,6 +207,21 @@ class Handler(BaseHTTPRequestHandler):
                     run_horizon(
                         data.get("scenario", "balanced"),
                         data.get("intervals"),
+                    )
+                )
+            else:
+                extra = set(data) - {"scenario", "parameter", "start", "stop", "points"}
+                if extra:
+                    raise ValidationError(
+                        "Unexpected field(s): " + ", ".join(sorted(extra))
+                    )
+                self.respond(
+                    run_sensitivity(
+                        data.get("scenario", "balanced"),
+                        data.get("parameter"),
+                        data.get("start"),
+                        data.get("stop"),
+                        data.get("points", 9),
                     )
                 )
         except (ValidationError, ValueError) as error:

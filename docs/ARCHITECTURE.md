@@ -12,7 +12,7 @@ SAGE has two execution surfaces over a shared, documented dispatch policy.
 1. main.py reads bind configuration from command-line arguments and process environment.
 2. sage.server routes requests, validates size and shape, and serves static files beneath web/.
 3. sage.server assigns a per-request correlation ID and records request timing/status through sage.observability.
-4. sage.service selects scenarios, builds the deterministic 24-point profile and coordinates dispatch.
+4. sage.service selects scenarios, builds the deterministic 24-point profile, coordinates dispatch and invokes bounded sensitivity analysis.
 5. sage.models validates domain values and units.
 6. sage.optimizer calculates one-hour renewable, battery and merit-order allocations plus reliability and cost indicators.
 7. sage.horizon applies that optimizer sequentially over an hourly profile and carries battery state of charge forward.
@@ -28,6 +28,10 @@ Reserve capacity is remaining firm headroom plus energy-backed battery discharge
 POST /api/horizon validates a bounded list of hourly demand and renewable availability pairs. sage.horizon.optimize_horizon reuses the existing single-interval optimizer, reconstructing the scenario with the prior interval's resulting battery SOC. It returns per-interval dispatch records and cumulative energy, reliability, cost and emissions metrics.
 
 The dashboard's 24-hour synthetic profile uses the same sequential planner, so the battery cannot independently reuse its starting energy in every forecast hour. The horizon algorithm is a sequential policy simulation, not a globally optimized unit-commitment or look-ahead solution.
+
+## Sensitivity analysis
+
+POST /api/sensitivity validates a single varying MW parameter (demand or renewable availability), a finite inclusive range and 2–25 sample points. sage.analytics.analyze_sensitivity delegates every point to the existing single-hour optimizer. The non-swept parameter remains at the selected scenario default and each point begins with the scenario's initial battery state. Results contain per-point reliability, renewable share, cost, emissions, curtailment and storage indicators plus range summaries. This is an independent one-hour parameter sweep, not a coupled multi-variable optimizer.
 
 ## Operational observability
 

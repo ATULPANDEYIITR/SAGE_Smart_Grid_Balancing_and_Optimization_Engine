@@ -243,6 +243,33 @@ class ApiIntegrationTests(unittest.TestCase):
             urlopen(self.base + "/%2e%2e/README.md", timeout=3)
         self.assertEqual(caught.exception.code, 404)
 
+    def test_valid_sensitivity_sweep(self):
+        status, payload = self.post(
+            "/api/sensitivity",
+            {
+                "scenario": "balanced",
+                "parameter": "demand_mw",
+                "start": 2500,
+                "stop": 6000,
+                "points": 8,
+            },
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["parameter"], "demand_mw")
+        self.assertEqual(payload["point_count"], 8)
+        self.assertEqual(payload["rows"][0]["parameter_value_mw"], 2500)
+        self.assertEqual(payload["rows"][-1]["parameter_value_mw"], 6000)
+
+    def test_sensitivity_rejects_unknown_properties_and_invalid_parameter(self):
+        for body in (
+            {"parameter": "battery_soc_mwh", "start": 0, "stop": 100},
+            {"parameter": "demand_mw", "start": 1000, "stop": 5000, "unexpected": 1},
+        ):
+            with self.subTest(body=body):
+                status, payload = self.post("/api/sensitivity", body)
+                self.assertEqual(status, 400)
+                self.assertIn("error", payload)
+
     def test_unknown_endpoint_is_rejected(self):
         status, payload = self.post("/api/unknown", {})
         self.assertEqual(status, 404)
