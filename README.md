@@ -17,7 +17,8 @@
 - Responsive browser dashboard with dispatch controls and generation fleet views.
 - Dependency-free Python API/server and native C++17 CLI/library.
 - Process-local request correlation IDs, aggregate HTTP metrics and optional correlated access logs.
-- Demand and renewable-availability sensitivity sweeps with reserve, shortage, cost and emissions analysis.\n- Side-by-side comparison of built-in scenarios with transparent cost, emissions, reserve and renewable metrics.
+- Demand and renewable-availability sensitivity sweeps with reserve, shortage, cost and emissions analysis.
+- Side-by-side comparison of built-in scenarios with transparent cost, emissions, reserve and renewable metrics.
 - Automated CodeQL analysis for application code and GitHub Actions workflows.
 - Python unit/API tests, horizon regression tests, observability concurrency tests, C++ tests and CI workflow.
 

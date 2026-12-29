@@ -34,7 +34,7 @@ def _reject_json_constant(value):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "SAGE/1.2"
+    server_version = "SAGE/1.4"
     sys_version = ""
     web_root = WEB_ROOT
 

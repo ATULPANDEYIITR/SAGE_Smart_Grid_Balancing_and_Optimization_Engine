@@ -29,6 +29,10 @@ POST /api/horizon validates a bounded list of hourly demand and renewable availa
 
 The dashboard's 24-hour synthetic profile uses the same sequential planner, so the battery cannot independently reuse its starting energy in every forecast hour. The horizon algorithm is a sequential policy simulation, not a globally optimized unit-commitment or look-ahead solution.
 
+## User interface and experience
+
+The dependency-free browser application uses separate view sections for overview, dispatch, forecast, fleet, sensitivity and scenario comparison. The comparison view calls the same-origin `POST /api/compare` endpoint. Comparison history is stored in browser-tab `sessionStorage` and never sent back to the server except when a user explicitly reruns a stored scenario selection. `web/experience.css` provides the visual token layer, component motion, focus styles, responsive comparison layout and reduced-motion fallback.
+
 ## Scenario comparison
 
 POST /api/compare accepts two or three distinct built-in scenario keys. sage.comparison.compare_scenarios runs the existing deterministic single-hour optimizer independently for each selected scenario using its configured defaults. The response reports individual reliability, renewable, cost, emissions, storage and generation metrics, plus separate metric extremes. It intentionally avoids a blended score or recommendation.

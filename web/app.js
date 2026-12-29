@@ -43,7 +43,7 @@ function view(name){
     overview:"Overview",
     dispatch:"Dispatch studio",
     forecast:"Forecast",
-    assets:"Generation fleet",sensitivity:"Sensitivity lab"
+    assets:"Generation fleet",sensitivity:"Sensitivity lab",compare:"Scenario compare"
   })[name];
   if(name==="forecast"&&state.data){
     chart($("chartlarge"),
@@ -68,6 +68,7 @@ function render(p){
   $("scenario").value=state.scenario;
   $("sensitivity-scenario").innerHTML=p.scenario_catalog.map(s=>'<option value="'+s.key+'">'+s.name+'</option>').join("");
   $("sensitivity-scenario").value=state.scenario;
+  populateCompareOptions(p.scenario_catalog);
   $("demand").textContent=fmt(d.demand_mw)+" MW";
   $("renewable").textContent=fmt(m.renewable_share_pct,
   1)+"%";
@@ -398,14 +399,156 @@ async function runSensitivity(){
     button.disabled=false;
   }
 }
+const COMPARE_HISTORY_KEY="sage.compare-history.v1";
+let latestComparison=null;
+const SCENARIO_COLORS={balanced:"#4de2c1",peak:"#ff9c72",surplus:"#9b8cff"};
+function escapeHtml(value){
+  return String(value??"").replace(/[&<>"']/g,char=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
+}
+function populateCompareOptions(catalog){
+  const host=$("compare-scenario-options");
+  if(!host)return;
+  const selected=new Set(Array.from(host.querySelectorAll("input:checked")).map(input=>input.value));
+  host.innerHTML=catalog.map(item=>'<label class="compare-option" style="--scenario-color:'+SCENARIO_COLORS[item.key]+'"><input type="checkbox" value="'+escapeHtml(item.key)+'" '+(selected.size===0||selected.has(item.key)?"checked":"")+'><span><b>'+escapeHtml(item.name)+'</b><small>'+escapeHtml(item.description)+'</small></span></label>').join("");
+}
+function compareHistory(){
+  try{
+    const parsed=JSON.parse(sessionStorage.getItem(COMPARE_HISTORY_KEY)||"[]");
+    return Array.isArray(parsed)?parsed.filter(item=>Array.isArray(item.scenario_keys)).slice(0,5):[];
+  }catch(error){
+    return [];
+  }
+}
+function saveCompareHistory(scenarioKeys,result){
+  const history=compareHistory();
+  history.unshift({
+    created_at:new Date().toISOString(),
+    scenario_keys:scenarioKeys,
+    result
+  });
+  try{
+    sessionStorage.setItem(COMPARE_HISTORY_KEY,JSON.stringify(history.slice(0,5)));
+  }catch(error){
+    notify("Comparison completed, but browser session storage is unavailable.");
+  }
+  renderCompareHistory();
+}
+function renderCompareHistory(){
+  const host=$("compare-history");
+  if(!host)return;
+  const history=compareHistory();
+  if(!history.length){
+    host.innerHTML='<p class="empty-state">No comparisons saved in this session yet.</p>';
+    return;
+  }
+  host.innerHTML=history.map((item,index)=>{
+    const names=item.result.rows.map(row=>escapeHtml(row.scenario.name)).join(" · ");
+    const time=new Date(item.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+    return '<button class="history-item" type="button" data-history-index="'+index+'"><span class="history-number">'+String(index+1).padStart(2,"0")+'</span><span class="history-copy"><b>'+names+'</b><small>'+time+' · '+item.scenario_keys.length+' scenarios</small></span><span class="history-arrow">↗</span></button>';
+  }).join("");
+}
+function comparisonBar(label,value,unit,max,color){
+  const width=max>0?Math.max(0,Math.min(100,value/max*100)):0;
+  return '<div class="compare-bar-row"><div class="compare-bar-meta"><span>'+label+'</span><b>'+fmt(value,1)+unit+'</b></div><div class="compare-bar-track"><i style="width:'+width+'%;--bar-color:'+color+'"></i></div></div>';
+}
+function renderComparison(result){
+  latestComparison=result;
+  const extremes=result.extremes;
+  $("compare-result-count").textContent=result.comparison_count+" SCENARIOS";
+  $("compare-cost-winner").textContent=extremes.lowest_modeled_cost.scenario_name;
+  $("compare-emissions-winner").textContent=extremes.lowest_modeled_emissions.scenario_name;
+  $("compare-renewable-winner").textContent=extremes.highest_renewable_share.scenario_name;
+  $("compare-reserve-winner").textContent=extremes.highest_reserve_margin.scenario_name;
+  const maxCost=Math.max(...result.rows.map(row=>row.operating_cost_per_hour),1);
+  const maxEmissions=Math.max(...result.rows.map(row=>row.estimated_emissions_tonnes_per_hour),1);
+  const maxRenewable=Math.max(...result.rows.map(row=>row.renewable_share_pct),1);
+  const maxReserve=Math.max(...result.rows.map(row=>row.reserve_margin_pct),1);
+  $("compare-visuals").innerHTML=result.rows.map(row=>{
+    const color=SCENARIO_COLORS[row.scenario.key]||"#8b9bbd";
+    return '<article class="compare-scenario-card" style="--scenario-color:'+color+'"><div class="compare-card-head"><span class="scenario-orb"></span><div><small>'+escapeHtml(row.scenario.key.toUpperCase())+'</small><h3>'+escapeHtml(row.scenario.name)+'</h3></div><span class="status-pill '+escapeHtml(row.status)+'">'+escapeHtml(row.status)+'</span></div><div class="compare-card-sub">'+fmt(row.demand_mw)+' MW demand <span>·</span> '+fmt(row.renewable_available_mw)+' MW renewable</div>'+comparisonBar("Renewable share",row.renewable_share_pct,"%",maxRenewable,color)+comparisonBar("Reserve margin",row.reserve_margin_pct,"%",maxReserve,color)+comparisonBar("Operating cost",row.operating_cost_per_hour," units",maxCost,color)+comparisonBar("Emissions",row.estimated_emissions_tonnes_per_hour," t/h",maxEmissions,color)+'</article>';
+  }).join("");
+  $("compare-rows").innerHTML=result.rows.map(row=>'<tr><td><span class="table-scenario-dot" style="--scenario-color:'+SCENARIO_COLORS[row.scenario.key]+'"></span>'+escapeHtml(row.scenario.name)+'</td><td><span class="status-pill '+escapeHtml(row.status)+'">'+escapeHtml(row.status)+'</span></td><td>'+fmt(row.demand_mw)+' MW</td><td>'+fmt(row.renewable_available_mw)+' MW</td><td>'+fmt(row.renewable_share_pct,1)+'%</td><td>'+fmt(row.reserve_margin_pct,1)+'%</td><td>'+fmt(row.unserved_load_mw)+' MW</td><td>'+fmt(row.operating_cost_per_hour)+'</td><td>'+fmt(row.estimated_emissions_tonnes_per_hour,2)+' t/h</td><td>'+escapeHtml(row.battery_mode)+' · '+fmt(row.battery_soc_pct,1)+'%</td></tr>').join("");
+  $("compare-results").hidden=false;
+  $("export-compare").disabled=false;
+}
+async function runComparison(keys){
+  const selected=keys||Array.from(document.querySelectorAll("#compare-scenario-options input:checked")).map(input=>input.value);
+  if(selected.length<2||selected.length>3){
+    $("compare-feedback").textContent="Choose two or three scenarios before comparing.";
+    notify("Choose two or three scenarios.");
+    return;
+  }
+  const button=$("run-compare");
+  button.disabled=true;
+  button.setAttribute("aria-busy","true");
+  $("compare-feedback").textContent="Running independent dispatch simulations…";
+  try{
+    const result=await api("/api/compare",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({scenario_keys:selected})
+    });
+    renderComparison(result);
+    saveCompareHistory(selected,result);
+    $("compare-feedback").textContent=result.comparison_count+" scenarios compared. Each run used its configured default inputs and initial battery state.";
+    notify("Scenario comparison completed.");
+  }catch(error){
+    $("compare-feedback").textContent=error.message;
+    notify(error.message);
+  }finally{
+    button.disabled=false;
+    button.removeAttribute("aria-busy");
+  }
+}
+function exportComparison(){
+  if(!latestComparison){notify("Run a scenario comparison first.");return;}
+  const headers=["scenario","status","demand_mw","renewable_available_mw","served_load_mw","unserved_load_mw","renewable_share_pct","reserve_margin_pct","operating_cost_per_hour","estimated_emissions_tonnes_per_hour","curtailed_mw","battery_mode","battery_soc_pct"];
+  const rows=[headers,...latestComparison.rows.map(row=>[
+    row.scenario.key,row.status,row.demand_mw,row.renewable_available_mw,
+    row.served_load_mw,row.unserved_load_mw,row.renewable_share_pct,
+    row.reserve_margin_pct,row.operating_cost_per_hour,
+    row.estimated_emissions_tonnes_per_hour,row.curtailed_mw,
+    row.battery_mode,row.battery_soc_pct
+  ])];
+  const csv=rows.map(row=>row.map(csvCell).join(",")).join("\r\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;
+  link.download="sage-scenario-comparison.csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  notify("Scenario comparison exported.");
+}
+function clearCompareHistory(){
+  try{sessionStorage.removeItem(COMPARE_HISTORY_KEY);}catch(error){}
+  renderCompareHistory();
+  notify("Session comparison history cleared.");
+}
+function setConnectionState(stateName){
+  const chip=$("connection-status");
+  if(!chip)return;
+  chip.dataset.state=stateName;
+  chip.querySelector("span").textContent=stateName==="online"?"ENGINE ONLINE":stateName==="offline"?"ENGINE OFFLINE":"CONNECTING";
+}
+function updateClock(){
+  const clock=$("clock");
+  if(clock)clock.textContent=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+}
 async function load(key=state.scenario){
   try{
     const start=performance.now();
     render(await api("/api/dashboard?scenario="+encodeURIComponent(key)));
+    setConnectionState("online");
     $("engine-latency")&&($("engine-latency").textContent=Math.round(performance.now()-start)+" ms");
     return true
   }
   catch(e){
+    setConnectionState("offline");
     notify(e.message);
     return false
   }
@@ -453,6 +596,18 @@ $("export-forecast").addEventListener("click",
 exportForecast);
 $("run-sensitivity").addEventListener("click",
 runSensitivity);
+$("run-compare").addEventListener("click",
+()=>runComparison());
+$("export-compare").addEventListener("click",
+exportComparison);
+$("clear-compare-history").addEventListener("click",
+clearCompareHistory);
+$("compare-history").addEventListener("click",event=>{
+  const button=event.target.closest("[data-history-index]");
+  if(!button)return;
+  const item=compareHistory()[Number(button.dataset.historyIndex)];
+  if(item)runComparison(item.scenario_keys);
+});
 $("demandinput").addEventListener("input",
 sliders);
 $("renewinput").addEventListener("input",
@@ -472,4 +627,7 @@ window.addEventListener("resize",
     state.data.forecast)
   }
 });
+renderCompareHistory();
+updateClock();
+setInterval(updateClock,1000);
 load();

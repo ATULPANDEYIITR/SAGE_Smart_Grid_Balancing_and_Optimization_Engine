@@ -24,7 +24,7 @@ SAGE is a local-first grid dispatch simulation and decision-support application.
 - [x] Add per-request correlation identifiers and aggregate in-process HTTP metrics.
 - [x] Add concurrency, aggregation, API and documentation tests for observability.
 - [x] Add a bounded one-variable demand/renewable sensitivity-analysis engine and API.
-- [x] Integrate a sensitivity-analysis workspace into the browser dashboard with regression coverage.\n- [x] Add transparent side-by-side scenario comparison API, service module and domain tests.\n- [ ] Add an interactive scenario comparison workspace with analysis history.
+- [x] Integrate a sensitivity-analysis workspace into the browser dashboard with regression coverage.\n- [x] Add transparent side-by-side scenario comparison API, service module and domain tests.\n- [x] Add an interactive scenario comparison workspace with analysis history, CSV export and session-local reruns.
 
 ## Prioritized development roadmap
 

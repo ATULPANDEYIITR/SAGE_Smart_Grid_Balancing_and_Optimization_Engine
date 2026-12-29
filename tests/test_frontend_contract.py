@@ -44,6 +44,28 @@ class FrontendContractTests(unittest.TestCase):
         missing = sorted(references - set(self.html_ids) - allowed_optional)
         self.assertEqual(missing, [])
 
+    def test_scenario_comparison_workspace_has_complete_controls(self):
+        required = {
+            "compare",
+            "compare-scenario-options",
+            "run-compare",
+            "export-compare",
+            "compare-feedback",
+            "compare-results",
+            "compare-visuals",
+            "compare-rows",
+            "compare-history",
+            "clear-compare-history",
+            "connection-status",
+            "clock",
+        }
+        self.assertTrue(required.issubset(set(self.html_ids)))
+        self.assertIn("/api/compare", self.javascript)
+        self.assertIn("sessionStorage", self.javascript)
+
+    def test_experience_stylesheet_is_loaded(self):
+        self.assertIn('/experience.css', self.html)
+
     def test_chronological_forecast_controls_are_present(self):
         required = {
             "forecast",

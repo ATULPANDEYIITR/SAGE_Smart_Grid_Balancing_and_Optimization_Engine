@@ -38,3 +38,9 @@ The `extremes` object identifies the lowest modeled cost, lowest modeled emissio
 - No scenario is declared operationally optimal or recommended.
 
 Use the comparison for exploratory simulation and model education only. It is not a live grid status tool or an operating recommendation.
+
+## Browser workflow
+
+Open the **Scenario compare** workspace from the dashboard navigation. Select two or three scenarios and choose **Compare selected scenarios**. The page displays four separate metric extremes, relative comparison bars and a detailed dispatch table. Export the most recent comparison to CSV.
+
+Recent comparisons are stored in browser `sessionStorage` for the current tab session only. Select a history item to rerun the same scenario set against the current application code. Clear the history to remove these tab-local snapshots. The server does not persist comparison history.

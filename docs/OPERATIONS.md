@@ -20,6 +20,10 @@ Metrics are held in memory, reset on restart, and are not shared across multiple
 
 Use the Dispatch Studio sliders to adjust one-hour operating points. The Forecast page shows a deterministic 24-hour synthetic profile whose battery SOC is carried chronologically between intervals. Export that profile as CSV for offline inspection.
 
+## Dashboard experience
+
+The browser dashboard includes a Scenario Compare workspace. It evaluates two or three built-in cases, displays metric extremes and full dispatch results, and exports the latest comparison to CSV. Up to five recent scenario selections/results are held in the current browser tab's session storage; they are not persisted by the server.
+
 ## Scenario comparison
 
 POST /api/compare accepts 2–3 distinct scenario keys: balanced, peak and surplus. Every scenario is simulated independently using its configured default demand, renewable availability and starting battery state. Results expose separate operating cost, emissions, renewable share, reserve, shortage, storage and generation technology values. No cross-scenario state is shared and no single composite score is calculated. See SCENARIO_COMPARISON.md.
