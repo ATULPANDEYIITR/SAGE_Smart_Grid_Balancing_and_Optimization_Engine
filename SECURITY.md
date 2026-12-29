@@ -17,6 +17,10 @@ Do not publish credentials, sensitive infrastructure information or exploit deta
 - Transfer-Encoding request bodies, compressed request bodies, duplicate JSON object properties and non-finite JSON constants are rejected.
 - Static paths are resolved beneath the fixed web root; directory listing is disabled.
 - Responses include restrictive Content Security Policy and defensive headers.
+- Normal API/static responses include a server-generated X-Request-ID for correlation; client-supplied values are not trusted.
+- The metrics endpoint reports aggregate methods, status codes and durations only; it excludes paths, client addresses and request contents.
+- Metrics are in-process, unauthenticated and available on the same listener as the API. Preserve loopback binding.
+- CodeQL analysis runs on pushes and weekly for Python, C++, JavaScript and GitHub Actions code. A completed scan is evidence of the configured scan running, not a guarantee that the application is vulnerability-free.
 - No secrets or production credentials are required or stored.
 
 ## OT boundary

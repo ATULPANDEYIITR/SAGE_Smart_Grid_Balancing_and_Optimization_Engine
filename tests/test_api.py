@@ -77,6 +77,33 @@ class ApiIntegrationTests(unittest.TestCase):
         self.assertEqual(payload["status"], "ok")
         self.assertEqual(headers.get("X-Frame-Options"), "DENY")
         self.assertIn("default-src 'self'", headers.get("Content-Security-Policy"))
+        self.assertEqual(len(headers.get("X-Request-ID", "")), 32)
+
+    def test_request_correlation_ids_are_unique_per_request(self):
+        _, first_headers, _ = self.get("/api/health")
+        _, second_headers, _ = self.get("/api/health")
+        first_id = first_headers.get("X-Request-ID", "")
+        second_id = second_headers.get("X-Request-ID", "")
+        self.assertEqual(len(first_id), 32)
+        self.assertEqual(len(second_id), 32)
+        self.assertNotEqual(first_id, second_id)
+        self.assertTrue(all(char in "0123456789abcdef" for char in first_id + second_id))
+
+    def test_metrics_endpoint_returns_low_cardinality_aggregates(self):
+        self.get("/api/health")
+        self.get("/api/scenarios")
+        status, headers, payload = self.get("/api/metrics")
+        self.assertEqual(status, 200)
+        self.assertEqual(len(headers.get("X-Request-ID", "")), 32)
+        metrics = payload["metrics"]
+        self.assertGreaterEqual(metrics["requests_total"], 2)
+        self.assertIn("GET", metrics["requests_by_method"])
+        self.assertIn("200", metrics["responses_by_status"])
+        self.assertGreaterEqual(metrics["uptime_seconds"], 0)
+        self.assertGreaterEqual(metrics["average_duration_ms"], 0)
+        self.assertNotIn("paths", metrics)
+        self.assertNotIn("client_addresses", metrics)
+        self.assertNotIn("request_bodies", metrics)
 
     def test_dashboard_returns_chronological_forecast(self):
         status, _, payload = self.get("/api/dashboard?scenario=peak")
@@ -216,6 +243,58 @@ class ApiIntegrationTests(unittest.TestCase):
             urlopen(self.base + "/%2e%2e/README.md", timeout=3)
         self.assertEqual(caught.exception.code, 404)
 
+    def test_valid_sensitivity_sweep(self):
+        status, payload = self.post(
+            "/api/sensitivity",
+            {
+                "scenario": "balanced",
+                "parameter": "demand_mw",
+                "start": 2500,
+                "stop": 6000,
+                "points": 8,
+            },
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["parameter"], "demand_mw")
+        self.assertEqual(payload["point_count"], 8)
+        self.assertEqual(payload["rows"][0]["parameter_value_mw"], 2500)
+        self.assertEqual(payload["rows"][-1]["parameter_value_mw"], 6000)
+
+    def test_sensitivity_rejects_unknown_properties_and_invalid_parameter(self):
+        for body in (
+            {"parameter": "battery_soc_mwh", "start": 0, "stop": 100},
+            {"parameter": "demand_mw", "start": 1000, "stop": 5000, "unexpected": 1},
+        ):
+            with self.subTest(body=body):
+                status, payload = self.post("/api/sensitivity", body)
+                self.assertEqual(status, 400)
+                self.assertIn("error", payload)
+
+    def test_scenario_comparison_returns_requested_scenarios(self):
+        status, payload = self.post(
+            "/api/compare",
+            {"scenario_keys": ["balanced", "peak", "surplus"]},
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(payload["comparison_count"], 3)
+        self.assertEqual(
+            {row["scenario"]["key"] for row in payload["rows"]},
+            {"balanced", "peak", "surplus"},
+        )
+        self.assertIn("lowest_modeled_cost", payload["extremes"])
+
+    def test_scenario_comparison_rejects_invalid_selection(self):
+        for body in (
+            {"scenario_keys": ["balanced"]},
+            {"scenario_keys": ["balanced", "balanced"]},
+            {"scenario_keys": ["balanced", "unknown"]},
+            {"scenario_keys": ["balanced", "peak"], "extra": True},
+        ):
+            with self.subTest(body=body):
+                status, payload = self.post("/api/compare", body)
+                self.assertEqual(status, 400)
+                self.assertIn("error", payload)
+
     def test_unknown_endpoint_is_rejected(self):
         status, payload = self.post("/api/unknown", {})
         self.assertEqual(status, 404)
@@ -224,6 +303,7 @@ class ApiIntegrationTests(unittest.TestCase):
     def test_static_dashboard_is_served(self):
         with urlopen(self.base + "/", timeout=3) as response:
             self.assertEqual(response.status, 200)
+            self.assertEqual(len(response.headers.get("X-Request-ID", "")), 32)
             self.assertIn(b"SAGE", response.read())
 
 

@@ -44,6 +44,28 @@ class FrontendContractTests(unittest.TestCase):
         missing = sorted(references - set(self.html_ids) - allowed_optional)
         self.assertEqual(missing, [])
 
+    def test_scenario_comparison_workspace_has_complete_controls(self):
+        required = {
+            "compare",
+            "compare-scenario-options",
+            "run-compare",
+            "export-compare",
+            "compare-feedback",
+            "compare-results",
+            "compare-visuals",
+            "compare-rows",
+            "compare-history",
+            "clear-compare-history",
+            "connection-status",
+            "clock",
+        }
+        self.assertTrue(required.issubset(set(self.html_ids)))
+        self.assertIn("/api/compare", self.javascript)
+        self.assertIn("sessionStorage", self.javascript)
+
+    def test_experience_stylesheet_is_loaded(self):
+        self.assertIn('/experience.css', self.html)
+
     def test_chronological_forecast_controls_are_present(self):
         required = {
             "forecast",
@@ -54,6 +76,20 @@ class FrontendContractTests(unittest.TestCase):
             "export-forecast",
         }
         self.assertTrue(required.issubset(set(self.html_ids)))
+
+    def test_sensitivity_workspace_controls_are_present(self):
+        required = {
+            "sensitivity",
+            "sensitivity-scenario",
+            "sensitivity-parameter",
+            "sensitivity-start",
+            "sensitivity-stop",
+            "sensitivity-points",
+            "run-sensitivity",
+            "sensitivityrows",
+        }
+        self.assertTrue(required.issubset(set(self.html_ids)))
+        self.assertIn("/api/sensitivity", self.javascript)
 
     def test_csv_export_and_soc_chart_logic_are_present(self):
         self.assertIn("function exportForecast()", self.javascript)
